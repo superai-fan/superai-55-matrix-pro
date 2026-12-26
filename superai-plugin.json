@@ -1,0 +1,29 @@
+{
+  "id": "superai-55",
+  "slug": "superai-matrix-pro",
+  "name_en": "SuperAI Creator Matrix Console",
+  "name_zh": "SuperAI 创作者矩阵中控台",
+  "version": "1.0.0",
+  "category": "ecommerce-growth",
+  "execution_mode": "hybrid",
+  "compat": [
+    "superai",
+    "mcp",
+    "dsh"
+  ],
+  "license": "MIT",
+  "intent_tags": [
+    "matrix",
+    "ecommerce",
+    "social-media",
+    "distribution",
+    "analytics",
+    "矩阵运营",
+    "多平台分发",
+    "电商增长"
+  ],
+  "summary_en": "Multi-channel creator operations console for content scheduling, asset library organization, and cross-platform analytics.",
+  "summary_zh": "创作者多平台矩阵内容排期、素材资产统一管理与增长数据复盘中控工作台。",
+  "homepage": "https://superai.fan/plugins/superai-matrix-pro",
+  "zero_trust_verified": true
+}

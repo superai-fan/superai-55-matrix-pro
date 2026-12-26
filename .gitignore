@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+bridge/node_modules/
+
+# Build artifacts
+dist/
+build/
+.next/
+.turbo/
+*.tsbuildinfo
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

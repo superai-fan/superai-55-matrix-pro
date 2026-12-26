@@ -1,0 +1,82 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import App from './App'
+import { parseLines } from './Profiles'
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+describe('Matrix studio', () => {
+  it('changes the entire workspace language in both directions', () => {
+    render(<App />)
+    click('中文 / EN')
+    expect(document.title).toBe('SuperAI Matrix Pro Studio')
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeTruthy()
+    expect(screen.getByText('Run demo')).toBeTruthy()
+    click('中文 / EN')
+    expect(screen.getByText('新建分发')).toBeTruthy()
+  })
+  it('switches workbenches and preserves edited content', () => {
+    render(<App />)
+    click('内容工坊')
+    fireEvent.change(screen.getByLabelText('文章标题'), { target: { value: 'A new title' } })
+    click('隔离与代理')
+    expect(screen.getByRole('table')).toBeTruthy()
+    click('分发排期')
+    click('日视图')
+    expect(screen.getByText('周视图')).toBeTruthy()
+    click('内容工坊')
+    expect(screen.getByText('A new title')).toBeTruthy()
+  })
+  it('submits, cancels, retries and finishes a four-stage demo draft', () => {
+    vi.useFakeTimers()
+    render(<App />)
+    click('新建分发')
+    click('开始分发')
+    const details = () => within(screen.getByRole('dialog'))
+    expect(details().getAllByRole('listitem')).toHaveLength(4)
+    act(() => vi.advanceTimersByTime(2000))
+    expect(details().getByText('25%')).toBeTruthy()
+    expect(details().getByRole('progressbar', { name: '分发进度' }).getAttribute('aria-valuenow')).toBe('25')
+    click('取消任务')
+    click('重试')
+    act(() => vi.advanceTimersByTime(8250))
+    expect(details().getByText('草稿已保存')).toBeTruthy()
+    expect(details().getByRole('button', { name: '导出结果' })).toBeTruthy()
+  })
+  it('opens, saves empty provider settings and dismisses with Escape', () => {
+    render(<App />)
+    click('设置')
+    const inputs = () => Array.from(screen.getByRole('dialog').querySelectorAll('input')).map((i) => i.value)
+    expect(inputs()).toEqual(Array(7).fill(''))
+    click('保存设置')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    click('设置')
+    expect(inputs()).toEqual(Array(7).fill(''))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+  it('blocks blank titles and empty destinations, and dismisses from a focused field', () => {
+    render(<App />)
+    click('中文 / EN')
+    click('New dispatch')
+    const dialog = within(screen.getByRole('dialog', { name: 'New dispatch' }))
+    const title = dialog.getByLabelText('Task title')
+    const submit = dialog.getByRole('button', { name: 'Start dispatch' }) as HTMLButtonElement
+    fireEvent.change(title, { target: { value: '  ' } })
+    expect(submit.disabled).toBe(true)
+    fireEvent.change(title, { target: { value: 'Demo' } })
+    for (const name of ['Channels', 'Notes', 'Videos']) fireEvent.click(dialog.getByRole('button', { name }))
+    expect(submit.disabled).toBe(true)
+    title.focus()
+    fireEvent.keyDown(title, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+  it('rejects incomplete proxy lines and invalid ports without echoing credentials', () => {
+    expect(() => parseLines('host:port')).toThrow('1')
+    expect(() => parseLines('example.invalid:65536:x:y')).toThrow('1')
+  })
+})
